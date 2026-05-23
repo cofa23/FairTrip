@@ -1,0 +1,293 @@
+<%- include('partials/header', { title: 'Search Results' }) %>
+
+<!-- Search Results Header -->
+<section class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+    <!-- Breadcrumb -->
+    <div class="flex items-center text-sm text-gray-500 mb-4">
+      <a href="/" class="hover:text-ocean-600 transition-colors">Home</a>
+      <i class="fas fa-chevron-right mx-2 text-xs"></i>
+      <span class="text-gray-900 font-medium">
+        <%= typeof query !== 'undefined' && query.type ? 'Search: ' + query.type : 'All Services' %>
+      </span>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-display font-bold text-gray-900">
+          <% if (typeof query !== 'undefined' && query.type) { %>
+            <%= query.type.charAt(0).toUpperCase() + query.type.slice(1).replace('_', ' ') %> Services
+          <% } else { %>
+            All Services
+          <% } %>
+        </h1>
+        <p class="text-gray-500 mt-1">
+          <span class="font-semibold text-gray-700"><%= typeof services !== 'undefined' ? services.length : 6 %></span> services found
+          <% if (typeof query !== 'undefined' && query.location) { %> in <span class="font-medium text-gray-700"><%= query.location %></span><% } %>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-6 md:py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      
+      <!-- Filters Sidebar -->
+      <aside class="lg:w-72 flex-shrink-0">
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 sticky top-24">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="font-bold text-gray-900"><i class="fas fa-sliders-h mr-2 text-ocean-600"></i>Filters</h2>
+            <button id="clear-filters" class="text-xs text-ocean-600 hover:text-ocean-700 font-medium">Clear All</button>
+          </div>
+
+          <!-- Service Type -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Type</h3>
+            <div class="space-y-2">
+              <label class="flex items-center cursor-pointer group">
+                <input type="radio" name="filter-type" value="" class="w-4 h-4 text-ocean-600 border-gray-300 focus:ring-ocean-500" <%= typeof query === 'undefined' || !query.type || query.type === '' ? 'checked' : '' %>>
+                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">All</span>
+              </label>
+              <label class="flex items-center cursor-pointer group">
+                <input type="radio" name="filter-type" value="tour" class="w-4 h-4 text-ocean-600 border-gray-300 focus:ring-ocean-500" <%= typeof query !== 'undefined' && query.type === 'tour' ? 'checked' : '' %>>
+                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">Tours</span>
+              </label>
+              <label class="flex items-center cursor-pointer group">
+                <input type="radio" name="filter-type" value="transfer" class="w-4 h-4 text-ocean-600 border-gray-300 focus:ring-ocean-500" <%= typeof query !== 'undefined' && query.type === 'transfer' ? 'checked' : '' %>>
+                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">Transfers</span>
+              </label>
+              <label class="flex items-center cursor-pointer group">
+                <input type="radio" name="filter-type" value="private_service" class="w-4 h-4 text-ocean-600 border-gray-300 focus:ring-ocean-500" <%= typeof query !== 'undefined' && query.type === 'private_service' ? 'checked' : '' %>>
+                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">Private Services</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Price Range -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Price Range</h3>
+            <div class="flex items-center gap-2">
+              <input type="number" id="price-min" placeholder="Min" value="<%= typeof query !== 'undefined' && query.min_price ? query.min_price : '' %>" 
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+              <span class="text-gray-400">-</span>
+              <input type="number" id="price-max" placeholder="Max" value="<%= typeof query !== 'undefined' && query.max_price ? query.max_price : '' %>" 
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Location</h3>
+            <input type="text" id="filter-location" placeholder="Anywhere" value="<%= typeof query !== 'undefined' && query.location ? query.location : '' %>"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+          </div>
+
+          <!-- Minimum Rating -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Minimum Rating</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <% var ratings = [1, 2, 3, 4, 5]; %>
+              <% ratings.forEach(function(r) { %>
+                <button data-rating="<%= r %>" class="rating-filter px-3 py-1.5 rounded-lg text-sm border border-gray-200 hover:border-sand-400 hover:text-sand-600 transition-colors <%= typeof query !== 'undefined' && query.min_rating == r ? 'bg-sand-50 border-sand-400 text-sand-600' : 'text-gray-500' %>">
+                  <%= r %> <i class="fas fa-star text-xs"></i>
+                </button>
+              <% }); %>
+            </div>
+          </div>
+
+          <!-- Apply Filters -->
+          <button id="apply-filters" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-medium py-2.5 rounded-xl transition-colors">
+            <i class="fas fa-search mr-2"></i> Apply Filters
+          </button>
+        </div>
+      </aside>
+
+      <!-- Results Area -->
+      <div class="flex-1 min-w-0">
+        
+        <!-- Sort & View Options -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 bg-white rounded-xl border border-gray-200 p-4">
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-gray-600 font-medium">Sort by:</label>
+            <select id="sort-by" class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+              <option value="price_asc" <%= typeof query !== 'undefined' && query.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+              <option value="price_desc" <%= typeof query !== 'undefined' && query.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+              <option value="rating" <%= typeof query !== 'undefined' && query.sort === 'rating' ? 'selected' : '' %>>Highest Rated</option>
+              <option value="duration" <%= typeof query !== 'undefined' && query.sort === 'duration' ? 'selected' : '' %>>Duration</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 text-sm">
+            <span class="text-gray-500">
+              <span id="compare-count">0</span> selected for comparison
+            </span>
+            <button id="compare-btn" class="bg-ocean-600 hover:bg-ocean-700 text-white px-4 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors" disabled>
+              <i class="fas fa-not-equal mr-1"></i> Compare
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <% if (typeof services !== 'undefined' && services.length > 0) { %>
+            <% services.forEach(function(service) { %>
+              <div class="service-card bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                <div class="relative h-40 bg-gradient-to-br from-ocean-50 to-ocean-100">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fas fa-image text-3xl text-ocean-200"></i>
+                  </div>
+                  <div class="absolute top-3 left-3">
+                    <span class="bg-ocean-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                      <%= service.type === 'private_service' ? 'Private' : service.type.charAt(0).toUpperCase() + service.type.slice(1) %>
+                    </span>
+                  </div>
+                  <% if (service.featured) { %>
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-sand-400 text-sand-900 text-xs font-bold px-2 py-1 rounded-full"><i class="fas fa-star mr-0.5"></i>Featured</span>
+                    </div>
+                  <% } %>
+                  <!-- Compare Checkbox -->
+                  <label class="absolute bottom-3 right-3 flex items-center bg-white/90 backdrop-blur-sm rounded-lg px-2.5 py-1.5 shadow-sm cursor-pointer hover:bg-white transition-colors">
+                    <input type="checkbox" class="compare-checkbox w-3.5 h-3.5 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500" value="<%= service.id %>">
+                    <span class="ml-1.5 text-xs font-medium text-gray-600">Compare</span>
+                  </label>
+                </div>
+                <div class="p-4">
+                  <div class="flex items-start justify-between mb-1">
+                    <h3 class="font-bold text-gray-900 group-hover:text-ocean-600 transition-colors">
+                      <a href="/service/<%= service.id %>"><%= service.name %></a>
+                    </h3>
+                  </div>
+                  <div class="flex items-center text-xs text-gray-400 mb-2">
+                    <i class="fas fa-map-pin mr-1"></i>
+                    <span><%= service.location || 'Various' %></span>
+                    <span class="mx-2">•</span>
+                    <i class="far fa-clock mr-1"></i>
+                    <span><%= Math.floor(service.duration_minutes / 60) %>h <%= service.duration_minutes % 60 %>m</span>
+                  </div>
+                  <p class="text-gray-500 text-xs line-clamp-2 mb-3"><%= service.description ? service.description.substring(0, 120) : 'No description' %></p>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-xl font-bold text-ocean-600">$<%= service.price.toFixed(2) %></span>
+                      <span class="text-gray-400 text-xs">/person</span>
+                    </div>
+                    <div class="flex items-center">
+                      <div class="flex text-sand-400">
+                        <% var rating = service.avg_rating || 0; %>
+                        <% for (var i = 1; i <= 5; i++) { %>
+                          <i class="fas fa-star text-xs <%= i <= rating ? 'text-sand-400' : 'text-gray-200' %>"></i>
+                        <% } %>
+                      </div>
+                      <span class="text-gray-400 text-xs ml-1.5">(<%= service.review_count || 0 %>)</span>
+                    </div>
+                  </div>
+                </div>
+                <a href="/service/<%= service.id %>" class="block w-full bg-gray-50 hover:bg-ocean-600 text-gray-700 hover:text-white text-center py-2.5 text-sm font-medium transition-colors border-t border-gray-100">
+                  View Details <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <!-- Placeholder services -->
+            <% var placeholderResults = [
+              { id: 1, type: 'tour', featured: true, location: 'St. Lucia', name: 'Sunset Catamaran Cruise', description: 'Enjoy a beautiful sunset on the water with drinks and snacks. Perfect for couples and groups.', price: 75, duration_minutes: 180, avg_rating: 5, review_count: 12 },
+              { id: 2, type: 'tour', featured: false, location: 'St. Lucia', name: 'Pitons Hiking Adventure', description: 'Guided hike to the top of the famous Pitons. A challenging but rewarding experience.', price: 120, duration_minutes: 360, avg_rating: 4, review_count: 8 },
+              { id: 3, type: 'transfer', featured: false, location: 'St. Lucia', name: 'Luxury Airport Transfer', description: 'Private chauffeur service from UVF Airport to any destination on the island.', price: 150, duration_minutes: 60, avg_rating: 5, review_count: 20 },
+              { id: 4, type: 'transfer', featured: false, location: 'St. Lucia', name: 'Standard Airport Shuttle', description: 'Comfortable van transfer for families and groups. Affordable and reliable.', price: 40, duration_minutes: 60, avg_rating: 4, review_count: 15 },
+              { id: 5, type: 'tour', featured: true, location: 'Antigua', name: 'Deep Sea Fishing Half Day', description: 'Catch some big fish in the open sea. Professional equipment and guide included.', price: 450, duration_minutes: 240, avg_rating: 5, review_count: 15 },
+              { id: 6, type: 'private_service', featured: false, location: 'Antigua', name: 'Private Speedboat Rental', description: 'Rent a speedboat for the whole day with an experienced captain.', price: 800, duration_minutes: 480, avg_rating: 4, review_count: 6 }
+            ]; %>
+            <% placeholderResults.forEach(function(service) { %>
+              <div class="service-card bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                <div class="relative h-40 bg-gradient-to-br from-ocean-50 to-ocean-100">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fas fa-image text-3xl text-ocean-200"></i>
+                  </div>
+                  <div class="absolute top-3 left-3">
+                    <span class="bg-ocean-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                      <%= service.type === 'private_service' ? 'Private' : service.type.charAt(0).toUpperCase() + service.type.slice(1) %>
+                    </span>
+                  </div>
+                  <% if (service.featured) { %>
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-sand-400 text-sand-900 text-xs font-bold px-2 py-1 rounded-full"><i class="fas fa-star mr-0.5"></i>Featured</span>
+                    </div>
+                  <% } %>
+                  <label class="absolute bottom-3 right-3 flex items-center bg-white/90 backdrop-blur-sm rounded-lg px-2.5 py-1.5 shadow-sm cursor-pointer hover:bg-white transition-colors">
+                    <input type="checkbox" class="compare-checkbox w-3.5 h-3.5 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500" value="<%= service.id %>">
+                    <span class="ml-1.5 text-xs font-medium text-gray-600">Compare</span>
+                  </label>
+                </div>
+                <div class="p-4">
+                  <div class="flex items-start justify-between mb-1">
+                    <h3 class="font-bold text-gray-900 group-hover:text-ocean-600 transition-colors">
+                      <a href="/service/<%= service.id %>"><%= service.name %></a>
+                    </h3>
+                  </div>
+                  <div class="flex items-center text-xs text-gray-400 mb-2">
+                    <i class="fas fa-map-pin mr-1"></i>
+                    <span><%= service.location %></span>
+                    <span class="mx-2">•</span>
+                    <i class="far fa-clock mr-1"></i>
+                    <span><%= Math.floor(service.duration_minutes / 60) %>h <%= service.duration_minutes % 60 %>m</span>
+                  </div>
+                  <p class="text-gray-500 text-xs line-clamp-2 mb-3"><%= service.description.substring(0, 120) %></p>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-xl font-bold text-ocean-600">$<%= service.price.toFixed(2) %></span>
+                      <span class="text-gray-400 text-xs">/person</span>
+                    </div>
+                    <div class="flex items-center">
+                      <div class="flex text-sand-400">
+                        <% for (var i = 1; i <= 5; i++) { %>
+                          <i class="fas fa-star text-xs <%= i <= service.avg_rating ? 'text-sand-400' : 'text-gray-200' %>"></i>
+                        <% } %>
+                      </div>
+                      <span class="text-gray-400 text-xs ml-1.5">(<%= service.review_count %>)</span>
+                    </div>
+                  </div>
+                </div>
+                <a href="/service/<%= service.id %>" class="block w-full bg-gray-50 hover:bg-ocean-600 text-gray-700 hover:text-white text-center py-2.5 text-sm font-medium transition-colors border-t border-gray-100">
+                  View Details <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <!-- No Results -->
+        <div id="no-results" class="hidden text-center py-16">
+          <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-search text-3xl text-gray-300"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">No services found</h3>
+          <p class="text-gray-500">Try adjusting your filters or search for a different destination.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison Modal -->
+<div id="compare-modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+  <div class="relative max-w-5xl mx-auto mt-16 px-4">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between p-5 border-b border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900"><i class="fas fa-not-equal text-ocean-600 mr-2"></i>Compare Services</h2>
+        <button id="close-compare" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div id="compare-table-container" class="p-5 overflow-x-auto">
+        <!-- Comparison table will be dynamically loaded here -->
+      </div>
+      <div class="p-5 border-t border-gray-200 bg-gray-50 text-right">
+        <button id="close-compare-bottom" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-lg font-medium mr-2 transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

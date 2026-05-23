@@ -1,0 +1,342 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+<% 
+  var isOperator = typeof operator !== 'undefined' && operator !== null;
+  var hasServices = typeof services !== 'undefined' && services.length > 0;
+  var hasBookings = typeof bookings !== 'undefined' && bookings.length > 0;
+  var isTouristView = typeof touristView !== 'undefined' && touristView;
+%>
+
+<!-- Dashboard Header -->
+<section class="bg-gradient-to-r from-ocean-700 to-ocean-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-display font-bold">
+          <%= isOperator ? 'Operator Dashboard' : (isTouristView ? 'My Bookings' : 'Dashboard') %>
+        </h1>
+        <p class="text-ocean-200 mt-1">
+          <%= isOperator ? 'Manage your services, bookings, and earnings' : 'View your booking history' %>
+        </p>
+      </div>
+      <% if (isOperator || isTouristView) { %>
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 text-center">
+          <span class="block text-xs text-ocean-200"><%= isOperator ? 'Total Services' : 'Total Bookings' %></span>
+          <span class="text-xl font-bold"><%= hasServices ? services.length : (hasBookings ? bookings.length : 0) %></span>
+        </div>
+        <% if (isOperator) { %>
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 text-center">
+          <span class="block text-xs text-ocean-200">Active Bookings</span>
+          <span class="text-xl font-bold"><%= hasBookings ? bookings.length : 0 %></span>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="py-6 md:py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <% if (isOperator) { %>
+    <!-- Operator Dashboard Tabs -->
+    <div class="flex border-b border-gray-200 mb-8 overflow-x-auto">
+      <button class="dashboard-tab active px-5 py-3 text-sm font-semibold text-ocean-600 border-b-2 border-ocean-600 whitespace-nowrap" data-tab="services">
+        <i class="fas fa-list mr-1.5"></i> My Services (<%= hasServices ? services.length : 0 %>)
+      </button>
+      <button class="dashboard-tab px-5 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="bookings">
+        <i class="fas fa-calendar-check mr-1.5"></i> Bookings (<%= hasBookings ? bookings.length : 0 %>)
+      </button>
+      <button class="dashboard-tab px-5 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="earnings">
+        <i class="fas fa-chart-bar mr-1.5"></i> Earnings
+      </button>
+      <button class="dashboard-tab px-5 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="add-service">
+        <i class="fas fa-plus-circle mr-1.5"></i> Add Service
+      </button>
+    </div>
+
+    <!-- Tab: My Services -->
+    <div id="tab-services" class="dashboard-content">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-900"><i class="fas fa-list text-ocean-500 mr-2"></i>Your Services</h2>
+        <button onclick="switchTab('add-service')" class="bg-ocean-600 hover:bg-ocean-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+          <i class="fas fa-plus mr-1"></i> Add New
+        </button>
+      </div>
+
+      <% if (hasServices) { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <% services.forEach(function(svc) { %>
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="p-5">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <span class="text-xs font-medium text-ocean-600 bg-ocean-50 px-2 py-1 rounded-full">
+                  <%= svc.type === 'private_service' ? 'Private' : svc.type.charAt(0).toUpperCase() + svc.type.slice(1) %>
+                </span>
+                <h3 class="font-bold text-gray-900 mt-1"><%= svc.name %></h3>
+              </div>
+              <div class="flex gap-1">
+                <button class="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-ocean-600 transition-colors" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-red-600 transition-colors" title="Delete">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center text-xs text-gray-400 gap-3 mb-3">
+              <span><i class="fas fa-map-pin mr-1"></i><%= svc.location || 'N/A' %></span>
+              <span><i class="fas fa-dollar-sign mr-1"></i>$<%= svc.price.toFixed(2) %>/person</span>
+              <span><i class="fas fa-users mr-1"></i><%= svc.capacity || 'N/A' %> max</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+              <div class="flex items-center text-sm">
+                <span class="text-green-500 font-semibold">Active</span>
+              </div>
+              <span class="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full font-medium">
+                <i class="fas fa-circle text-[8px] mr-1 animate-pulse"></i> Active
+              </span>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+      <% } else { %>
+      <div class="text-center py-16 bg-white rounded-2xl border border-gray-200">
+        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-box-open text-2xl text-gray-300"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">No services yet</h3>
+        <p class="text-gray-500 text-sm mb-4">Start by adding your first service!</p>
+        <button onclick="switchTab('add-service')" class="bg-ocean-600 hover:bg-ocean-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors inline-flex items-center gap-2">
+          <i class="fas fa-plus"></i> Add Your First Service
+        </button>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Tab: Bookings -->
+    <div id="tab-bookings" class="dashboard-content hidden">
+      <h2 class="text-xl font-bold text-gray-900 mb-6"><i class="fas fa-calendar-check text-ocean-500 mr-2"></i>Booking Requests</h2>
+      
+      <% if (hasBookings) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Service</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Customer</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Date</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Guests</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Total</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Status</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(function(booking) { %>
+            <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+              <td class="py-4 px-4">
+                <span class="font-medium text-gray-900"><%= booking.service_name %></span>
+              </td>
+              <td class="py-4 px-4 text-gray-600"><%= booking.customer_name || 'Guest' %></td>
+              <td class="py-4 px-4 text-gray-600"><%= new Date(booking.booking_date).toLocaleDateString() %></td>
+              <td class="py-4 px-4 text-gray-600"><%= booking.guests %></td>
+              <td class="py-4 px-4 font-medium text-gray-900">$<%= booking.total_price.toFixed(2) %></td>
+              <td class="py-4 px-4">
+                <% if (booking.status === 'confirmed') { %>
+                  <span class="bg-green-100 text-green-700 text-xs font-medium px-2.5 py-1 rounded-full">Confirmed</span>
+                <% } else if (booking.status === 'pending') { %>
+                  <span class="bg-yellow-100 text-yellow-700 text-xs font-medium px-2.5 py-1 rounded-full">Pending</span>
+                <% } else if (booking.status === 'cancelled') { %>
+                  <span class="bg-red-100 text-red-700 text-xs font-medium px-2.5 py-1 rounded-full">Cancelled</span>
+                <% } else { %>
+                  <span class="bg-blue-100 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full"><%= booking.status %></span>
+                <% } %>
+              </td>
+              <td class="py-4 px-4">
+                <button class="text-ocean-600 hover:text-ocean-700 font-medium text-xs">Manage</button>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <div class="text-center py-16 bg-white rounded-2xl border border-gray-200">
+        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-calendar-alt text-2xl text-gray-300"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">No bookings yet</h3>
+        <p class="text-gray-500 text-sm">Bookings will appear here when customers reserve your services.</p>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Tab: Earnings -->
+    <div id="tab-earnings" class="dashboard-content hidden">
+      <h2 class="text-xl font-bold text-gray-900 mb-6"><i class="fas fa-chart-bar text-ocean-500 mr-2"></i>Earnings Overview</h2>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-gray-500">This Month</span>
+            <span class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-arrow-up text-green-600 text-xs"></i>
+            </span>
+          </div>
+          <span class="text-2xl font-bold text-gray-900">$0.00</span>
+          <span class="text-xs text-green-600 ml-2">Start booking to earn</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-gray-500">Pending Payouts</span>
+            <span class="w-8 h-8 bg-sand-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-clock text-sand-600 text-xs"></i>
+            </span>
+          </div>
+          <span class="text-2xl font-bold text-gray-900">$0.00</span>
+          <span class="text-xs text-gray-400 ml-2">No pending payouts</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-gray-500">Total Bookings</span>
+            <span class="w-8 h-8 bg-ocean-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-trophy text-ocean-600 text-xs"></i>
+            </span>
+          </div>
+          <span class="text-2xl font-bold text-gray-900"><%= hasBookings ? bookings.length : 0 %></span>
+          <span class="text-xs text-ocean-600 ml-2">All time bookings</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Add Service -->
+    <div id="tab-add-service" class="dashboard-content hidden">
+      <div class="max-w-2xl">
+        <h2 class="text-xl font-bold text-gray-900 mb-6"><i class="fas fa-plus-circle text-ocean-500 mr-2"></i>Add New Service</h2>
+        
+        <form class="bg-white rounded-2xl border border-gray-200 p-6 md:p-8" action="/api/operator/services" method="POST">
+          <!-- Service Name -->
+          <div class="mb-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Service Name</label>
+            <input type="text" name="name" placeholder="e.g., Snorkeling Adventure" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent" required>
+          </div>
+
+          <!-- Type -->
+          <div class="mb-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Service Type</label>
+            <select name="type" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+              <option value="tour">Tour</option>
+              <option value="transfer">Transfer</option>
+              <option value="private_service">Private Service</option>
+            </select>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
+            <textarea name="description" rows="4" placeholder="Describe what you offer..." class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <!-- Price -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Price ($)</label>
+              <input type="number" name="price" step="0.01" placeholder="75.00" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent" required>
+            </div>
+            <!-- Duration -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Duration (minutes)</label>
+              <input type="number" name="duration_minutes" placeholder="180" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+            </div>
+            <!-- Capacity -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Max Capacity</label>
+              <input type="number" name="capacity" placeholder="20" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Location</label>
+            <input type="text" name="location" placeholder="e.g., St. Lucia" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent">
+          </div>
+
+          <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg">
+            <i class="fas fa-plus-circle mr-2"></i> Create Service
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <% } else { %>
+    <!-- Tourist View: My Bookings -->
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+      <div class="p-6 border-b border-gray-100">
+        <h2 class="text-xl font-bold text-gray-900"><i class="fas fa-suitcase text-ocean-500 mr-2"></i>My Bookings</h2>
+      </div>
+
+      <% if (hasBookings) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Service</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Operator</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Date</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Guests</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Total</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-600">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(function(booking) { %>
+            <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+              <td class="py-4 px-4">
+                <span class="font-medium text-gray-900"><%= booking.service_name %></span>
+              </td>
+              <td class="py-4 px-4 text-gray-600"><%= booking.business_name || 'N/A' %></td>
+              <td class="py-4 px-4 text-gray-600"><%= new Date(booking.booking_date).toLocaleDateString() %></td>
+              <td class="py-4 px-4 text-gray-600"><%= booking.guests %></td>
+              <td class="py-4 px-4 font-medium text-gray-900">$<%= booking.total_price.toFixed(2) %></td>
+              <td class="py-4 px-4">
+                <% if (booking.status === 'confirmed') { %>
+                  <span class="bg-green-100 text-green-700 text-xs font-medium px-2.5 py-1 rounded-full">Confirmed</span>
+                <% } else if (booking.status === 'pending') { %>
+                  <span class="bg-yellow-100 text-yellow-700 text-xs font-medium px-2.5 py-1 rounded-full">Pending</span>
+                <% } else if (booking.status === 'cancelled') { %>
+                  <span class="bg-red-100 text-red-700 text-xs font-medium px-2.5 py-1 rounded-full">Cancelled</span>
+                <% } else if (booking.status === 'completed') { %>
+                  <span class="bg-blue-100 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full">Completed</span>
+                <% } else { %>
+                  <span class="bg-gray-100 text-gray-700 text-xs font-medium px-2.5 py-1 rounded-full"><%= booking.status %></span>
+                <% } %>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <div class="text-center py-16">
+        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-calendar-alt text-2xl text-gray-300"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">No bookings yet</h3>
+        <p class="text-gray-500 text-sm mb-4">Start exploring and book your first experience!</p>
+        <a href="/search" class="bg-ocean-600 hover:bg-ocean-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors inline-flex items-center gap-2">
+          <i class="fas fa-search"></i> Explore Services
+        </a>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>

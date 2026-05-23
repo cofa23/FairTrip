@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>FairTrip</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              950: '#082f49',
+            },
+            sand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            },
+            coral: {
+              500: '#f97066',
+              600: '#e7453a',
+            }
+          },
+          fontFamily: {
+            'display': ['Poppins', 'system-ui', 'sans-serif'],
+            'body': ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="font-body bg-gray-50 text-gray-900 antialiased">
+
+  <!-- Navigation -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16 md:h-20">
+        <!-- Logo -->
+        <a href="/" class="flex items-center space-x-2 group">
+          <img src="/images/fairtrip-logo.svg" alt="FairTrip" class="h-8 md:h-9 w-auto">
+          <span class="text-xl md:text-2xl font-display font-bold text-gray-900">
+            Fair<span class="text-ocean-600">Trip</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="/" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">Home</a>
+          <a href="/search?type=tour" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">Tours</a>
+          <a href="/search?type=transfer" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">Transfers</a>
+          <a href="/search?type=private_service" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">Private Services</a>
+          <% if (typeof user !== 'undefined' && user) { %>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full"><%= user.role %></span>
+            </div>
+            <a href="/dashboard" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">
+              <i class="fas fa-tachometer-alt mr-1"></i> Dashboard
+            </a>
+            <a href="/logout" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-medium transition-colors">
+              <i class="fas fa-sign-out-alt mr-1"></i> Logout
+            </a>
+          <% } else { %>
+            <a href="/login" class="text-gray-600 hover:text-ocean-600 font-medium transition-colors">Login</a>
+            <a href="/register" class="bg-ocean-600 hover:bg-ocean-700 text-white px-5 py-2.5 rounded-full font-medium transition-colors shadow-sm hover:shadow">
+              Sign Up
+            </a>
+          <% } %>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 focus:outline-none" aria-label="Open menu">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-3">
+      <a href="/" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-home mr-2 w-5"></i> Home</a>
+      <a href="/search?type=tour" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-umbrella-beach mr-2 w-5"></i> Tours</a>
+      <a href="/search?type=transfer" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-car mr-2 w-5"></i> Transfers</a>
+      <a href="/search?type=private_service" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-gem mr-2 w-5"></i> Private Services</a>
+      <hr class="border-gray-100">
+      <% if (typeof user !== 'undefined' && user) { %>
+        <a href="/dashboard" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-tachometer-alt mr-2 w-5"></i> Dashboard</a>
+        <a href="/logout" class="block bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-lg text-center"><i class="fas fa-sign-out-alt mr-2"></i> Logout</a>
+      <% } else { %>
+        <a href="/login" class="block text-gray-600 hover:text-ocean-600 font-medium py-2"><i class="fas fa-sign-in-alt mr-2 w-5"></i> Login</a>
+        <a href="/register" class="block bg-ocean-600 text-white font-medium py-2.5 px-4 rounded-lg text-center">Sign Up</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <main class="min-h-screen">
