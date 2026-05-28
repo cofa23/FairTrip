@@ -1,1 +1,1 @@
-<%- include('auth', { page: 'login' }) %>
+<%- include('auth', { page: 'login', error: typeof error !== 'undefined' ? error : null }) %>

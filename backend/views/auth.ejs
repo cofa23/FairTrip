@@ -16,8 +16,32 @@
 
     <!-- Auth Card -->
     <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 md:p-8">
-      
-      <!-- Tabs -->
+
+    <% 
+      let errorMsg = '';
+      if (typeof error !== 'undefined' && error) {
+        if (error === 'invalid') errorMsg = 'Invalid email or password.';
+        else if (error === 'exists') errorMsg = 'Email already exists.';
+        else if (error === 'missing') errorMsg = 'All fields are required.';
+        else if (error === 'mismatch') errorMsg = 'Passwords do not match.';
+        else if (error === 'db_error') errorMsg = 'A database error occurred. Please try again.';
+        else errorMsg = error;
+      }
+    %>
+    <% if (errorMsg) { %>
+      <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <i class="fas fa-exclamation-circle text-red-500"></i>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm text-red-700"><%= errorMsg %></p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Tabs -->
       <div class="flex bg-gray-100 rounded-xl p-1 mb-8">
         <a href="/login" class="flex-1 text-center py-2.5 text-sm font-semibold rounded-lg transition-all <%= typeof page === 'undefined' || page === 'login' ? 'bg-white shadow-sm text-ocean-600' : 'text-gray-500 hover:text-gray-700' %>">
           <i class="fas fa-sign-in-alt mr-1.5"></i> Login
@@ -29,7 +53,7 @@
 
       <% if (typeof page === 'undefined' || page === 'login') { %>
       <!-- Login Form -->
-      <form id="login-form">
+      <form id="login-form" action="/auth/login-view" method="POST">
         <h1 class="text-2xl font-display font-bold text-gray-900 mb-1">Welcome Back</h1>
         <p class="text-gray-500 text-sm mb-6">Sign in to manage your bookings and services.</p>
 
@@ -99,7 +123,7 @@
 
       <% if (typeof page !== 'undefined' && page === 'register') { %>
       <!-- Register Form -->
-      <form id="register-form">
+      <form id="register-form" action="/auth/register-view" method="POST">
         <h1 class="text-2xl font-display font-bold text-gray-900 mb-1">Create Account</h1>
         <p class="text-gray-500 text-sm mb-6">Join FairTrip and start exploring local experiences.</p>
 

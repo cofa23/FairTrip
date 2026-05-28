@@ -44,4 +44,32 @@ router.get('/', isAuthenticated, (req, res) => {
   res.json(bookings);
 });
 
+// POST /api/bookings/:id/cancel - Cancel a booking
+router.post('/:id/cancel', isAuthenticated, (req, res) => {
+  const user_id = req.session.user.id;
+  const bookingId = req.params.id;
+
+  try {
+    const booking = db.prepare('SELECT * FROM bookings WHERE id = ? AND user_id = ?').get(bookingId, user_id);
+    
+    if (!booking) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+
+    if (booking.status === 'cancelled') {
+      return res.status(400).json({ error: 'Booking is already cancelled' });
+    }
+
+    if (booking.status === 'completed') {
+      return res.status(400).json({ error: 'Cannot cancel a completed booking' });
+    }
+
+    db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run('cancelled', bookingId);
+    res.json({ message: 'Booking cancelled successfully', booking_id: bookingId });
+  } catch (err) {
+    console.error('Cancel booking error:', err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 module.exports = router;

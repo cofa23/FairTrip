@@ -10,6 +10,7 @@ const serviceRoutes = require('./routes/services');
 const bookingRoutes = require('./routes/bookings');
 const operatorRoutes = require('./routes/operator');
 const apiRoutes = require('./routes/api');
+const reviewRoutes = require('./routes/reviews');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -38,6 +39,7 @@ app.use('/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/operator', operatorRoutes);
+app.use('/api/reviews', reviewRoutes);
 app.use('/api', apiRoutes);
 
 // Page Routes
@@ -57,11 +59,11 @@ app.get('/', (req, res) => {
 });
 
 app.get('/login', (req, res) => {
-  res.render('login', { user: req.session.user || null });
+  res.render('login', { user: req.session.user || null, error: req.query.error });
 });
 
 app.get('/register', (req, res) => {
-  res.render('register', { user: req.session.user || null });
+  res.render('register', { user: req.session.user || null, error: req.query.error });
 });
 
 // Search Results Page
@@ -170,20 +172,20 @@ app.get('/service/:id', (req, res) => {
 // Booking Page
 app.get('/booking', (req, res) => {
   const db = require('./db');
-  const { service_id } = req.query;
+  const { service_id, confirmed, id: booking_id, error } = req.query;
   
   if (service_id) {
     try {
       const service = db.prepare('SELECT s.*, o.business_name FROM services s JOIN operators o ON s.operator_id = o.id WHERE s.id = ?').get(service_id);
       if (service) {
-        return res.render('booking', { user: req.session.user || null, service });
+        return res.render('booking', { user: req.session.user || null, service, confirmed: confirmed === 'true', booking_id: booking_id || null, error: error || null });
       }
     } catch (err) {
       console.error('Booking page error:', err);
     }
   }
   
-  res.render('booking', { user: req.session.user || null, service: null });
+  res.render('booking', { user: req.session.user || null, service: null, confirmed: confirmed === 'true', booking_id: booking_id || null, error: error || null });
 });
 
 // POST Booking - Create from form submission
@@ -204,9 +206,9 @@ app.post('/booking', (req, res) => {
     const total_price = service.price * (guests || 1);
     
     if (req.session.user) {
-      db.prepare('INSERT INTO bookings (user_id, service_id, booking_date, guests, total_price, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      const info = db.prepare('INSERT INTO bookings (user_id, service_id, booking_date, guests, total_price, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)')
         .run(req.session.user.id, service_id, booking_date, guests || 1, total_price, 'pending', notes);
-      res.redirect(`/booking?confirmed=true`);
+      res.redirect(`/booking?confirmed=true&id=${info.lastInsertRowid}`);
     } else {
       res.redirect('/login');
     }
@@ -224,6 +226,7 @@ app.get('/dashboard', (req, res) => {
   
   const db = require('./db');
   const user_id = req.session.user.id;
+  const { cancelled, cancel_error } = req.query;
   
   try {
     const operator = db.prepare('SELECT * FROM operators WHERE user_id = ?').get(user_id);
@@ -239,7 +242,7 @@ app.get('/dashboard', (req, res) => {
         ORDER BY b.created_at DESC
       `).all(user_id);
       
-      return res.render('dashboard', { user: req.session.user, operator: null, services: [], bookings, touristView: true });
+      return res.render('dashboard', { user: req.session.user, operator: null, services: [], bookings, touristView: true, cancelled: cancelled === 'true', cancel_error: cancel_error || null });
     }
 
     const services = db.prepare('SELECT * FROM services WHERE operator_id = ?').all(operator.id);
@@ -252,10 +255,10 @@ app.get('/dashboard', (req, res) => {
       ORDER BY b.created_at DESC
     `).all(operator.id);
 
-    res.render('dashboard', { user: req.session.user, operator, services, bookings, touristView: false });
+    res.render('dashboard', { user: req.session.user, operator, services, bookings, touristView: false, cancelled: cancelled === 'true', cancel_error: cancel_error || null });
   } catch (err) {
     console.error('Dashboard error:', err);
-    res.render('dashboard', { user: req.session.user, operator: null, services: [], bookings: [], touristView: false });
+    res.render('dashboard', { user: req.session.user, operator: null, services: [], bookings: [], touristView: false, cancelled: false, cancel_error: null });
   }
 });
 

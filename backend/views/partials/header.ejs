@@ -4,6 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>FairTrip</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/images/fairtrip-logo.svg">
+  <link rel="apple-touch-icon" href="/images/fairtrip-logo.svg">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="<%= typeof title !== 'undefined' ? title + ' | ' : '' %>FairTrip">
+  <meta property="og:description" content="Compare prices from local operators and book authentic travel experiences at fair prices. No middlemen, just real local experiences.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FairTrip">
+  <meta property="og:image" content="/images/fairtrip-logo.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title + ' | ' : '' %>FairTrip">
+  <meta name="twitter:description" content="Compare prices from local operators and book authentic travel experiences at fair prices.">
+
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
@@ -16,17 +33,17 @@
         extend: {
           colors: {
             ocean: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
-              950: '#082f49',
+              50: '#eef5fd',
+              100: '#d4e8fa',
+              200: '#b0d4f6',
+              300: '#7ab9ef',
+              400: '#3d97e5',
+              500: '#1a7bd4',
+              600: '#0A6EBD',
+              700: '#0a5a9e',
+              800: '#0c4c82',
+              900: '#0f406b',
+              950: '#0a2947',
             },
             sand: {
               50: '#fffbeb',

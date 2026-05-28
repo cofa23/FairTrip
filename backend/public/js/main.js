@@ -452,77 +452,6 @@
   }
 
   // ============================================
-  // 10. Login/Register Form Validation
-  // ============================================
-  const loginForm = document.getElementById('login-form');
-  if (loginForm) {
-    loginForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const email = this.querySelector('input[name="email"]')?.value;
-      const password = this.querySelector('input[name="password"]')?.value;
-
-      if (!email || !password) {
-        showToast('Please fill in all fields', 'error');
-        return;
-      }
-
-      const submitBtn = this.querySelector('button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner"></span> Signing in...';
-      }
-
-      setTimeout(function() {
-        showToast('Login successful! Redirecting...', 'success');
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
-        }
-      }, 1000);
-    });
-  }
-
-  const registerForm = document.getElementById('register-form');
-  if (registerForm) {
-    registerForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const name = this.querySelector('input[name="name"]')?.value;
-      const email = this.querySelector('input[name="email"]')?.value;
-      const password = this.querySelector('input[name="password"]')?.value;
-      const confirm = this.querySelector('input[name="confirm_password"]')?.value;
-
-      if (!name || !email || !password || !confirm) {
-        showToast('Please fill in all fields', 'error');
-        return;
-      }
-
-      if (password.length < 8) {
-        showToast('Password must be at least 8 characters', 'error');
-        return;
-      }
-
-      if (password !== confirm) {
-        showToast('Passwords do not match', 'error');
-        return;
-      }
-
-      const submitBtn = this.querySelector('button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner"></span> Creating account...';
-      }
-
-      setTimeout(function() {
-        showToast('Account created! Welcome to FairTrip!', 'success');
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
-        }
-      }, 1500);
-    });
-  }
-
-  // ============================================
   // 11. Dashboard Tabs
   // ============================================
   const dashboardTabs = document.querySelectorAll('.dashboard-tab');
@@ -556,6 +485,53 @@
   });
 
   window.switchTab = switchTab;
+
+  // ============================================
+  // 11b. Cancel Booking (Tourist Dashboard)
+  // ============================================
+  document.querySelectorAll('.cancel-booking-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const bookingId = this.dataset.bookingId;
+      const serviceName = this.dataset.service;
+      
+      if (confirm('Are you sure you want to cancel your booking for "' + serviceName + '"? This action cannot be undone.')) {
+        const row = this.closest('tr');
+        
+        // Disable button and show spinner
+        this.disabled = true;
+        this.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-color:rgba(220,38,38,0.3);border-top-color:#dc2626;"></span>';
+        
+        // Simulate cancellation via API call
+        fetch('/api/bookings/' + bookingId + '/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('Cancel failed');
+          return resp.json();
+        })
+        .then(function(data) {
+          showToast('Booking for "' + serviceName + '" has been cancelled.', 'success');
+          // Update the status badge
+          const statusCell = row.querySelector('td:nth-child(6)');
+          if (statusCell) {
+            statusCell.innerHTML = '<span class="bg-red-100 text-red-700 text-xs font-medium px-2.5 py-1 rounded-full">Cancelled</span>';
+          }
+          // Replace buttons with dash
+          const actionsCell = row.querySelector('td:nth-child(7)');
+          if (actionsCell) {
+            actionsCell.innerHTML = '<span class="text-gray-400 text-xs">—</span>';
+          }
+        })
+        .catch(function(err) {
+          showToast('Could not cancel booking. Please try again.', 'error');
+          this.disabled = false;
+          this.innerHTML = '<i class="fas fa-times-circle"></i> Cancel';
+        }.bind(this));
+      }
+    });
+  });
 
   // ============================================
   // 12. Star Rating Display Enhancement
@@ -599,5 +575,44 @@
   // 14. Initialization
   // ============================================
   console.log('FairTrip UI initialized successfully!');
+
+  // ============================================
+  // 15. Review Stars (Clickable) - Class-based
+  // ============================================
+  document.querySelectorAll('.review-stars').forEach(function(container) {
+    const inputId = container.dataset.input;
+    const ratingInput = document.getElementById(inputId);
+    const ratingLabel = container.parentElement.querySelector('.rating-label');
+    const stars = container.querySelectorAll('.star');
+
+    stars.forEach(function(star) {
+      star.addEventListener('mouseenter', function() {
+        const val = parseInt(this.dataset.value);
+        stars.forEach(function(s, idx) {
+          const icon = s.querySelector('i');
+          icon.className = (idx < val) ? 'fas fa-star text-sand-400 transition-colors' : 'far fa-star text-gray-300 transition-colors';
+        });
+      });
+
+      star.addEventListener('click', function() {
+        const val = parseInt(this.dataset.value);
+        if (ratingInput) ratingInput.value = val;
+        stars.forEach(function(s, idx) {
+          const icon = s.querySelector('i');
+          icon.className = (idx < val) ? 'fas fa-star text-sand-400 transition-colors' : 'far fa-star text-gray-300 transition-colors';
+        });
+        const labels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+        if (ratingLabel) ratingLabel.textContent = labels[val] || 'Selected';
+      });
+    });
+
+    container.addEventListener('mouseleave', function() {
+      const selected = parseInt(ratingInput?.value || 0);
+      stars.forEach(function(s, idx) {
+        const icon = s.querySelector('i');
+        icon.className = (idx < selected) ? 'fas fa-star text-sand-400 transition-colors' : 'far fa-star text-gray-300 transition-colors';
+      });
+    });
+  });
 
 })();
